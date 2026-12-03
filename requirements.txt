@@ -1,4 +1,6 @@
 playwright
 pytest
 pytest-playwright
-pytest-html
+pydantic
+pydantic-settings
+python-dotenv
