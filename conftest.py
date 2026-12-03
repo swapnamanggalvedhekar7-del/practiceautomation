@@ -8,7 +8,7 @@ from pages import practice_test_table_page
 @pytest.fixture(scope="session")
 def launch_browser():
     with sync_playwright() as p:
-        browser = p.firefox.launch(headless=False)
+        browser = p.firefox.launch(headless=True)
         yield browser
         browser.close()
 
