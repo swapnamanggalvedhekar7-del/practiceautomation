@@ -183,4 +183,3 @@ class PracticeTestTablePage:
 
     def verify_sort_by_enrollments(self):
         self.sort_by.select_option(label="Enrollments")
-
