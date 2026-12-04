@@ -1,6 +1,3 @@
-import time
-from logging import exception
-
 from playwright.sync_api import expect
 
 from utils.config import Config
@@ -18,8 +15,12 @@ class PracticeTestTablePage:
         self.Min_enrollments = browser_page.get_by_role("listbox", name="Minimum enrollments")
         self.dropdown_button = browser_page.locator(".dropdown-button")
         self.dropdown_menu_trigger = self.Min_enrollments.locator(".dropdown-menu")
+        self.dropdown_10000 = browser_page.locator("#enrollDropdown [data-value='10000']")
         self.table = browser_page.locator("#courses_table tbody")
         self.rows = self.table.locator("tr")
+        self.no_data = browser_page.locator("#noData")
+        self.reset_button = browser_page.get_by_role("button", name = "Reset filters")
+        self.sort_by =  browser_page.locator("#sortBy")
 
     def launch_url(self):
         self.page.goto(config.baseurl)
@@ -46,7 +47,10 @@ class PracticeTestTablePage:
 
     def get_any_courses(self):
         all_rows = self.rows.all()
-        all_courses_any = self.page.locator("td").nth(1).all_inner_text().strip()
+        all_courses_any = []
+        for row in all_rows:
+            if row.is_visible():
+                all_courses_any.append(self.page.locator("td").nth(1).inner_text().strip())
         return all_courses_any
 
     def get_Java_courses(self):
@@ -55,13 +59,17 @@ class PracticeTestTablePage:
         all_rows = self.rows.all()
         for row in all_rows:
             all_courses_java = row.locator("td").nth(1).all_inner_texts()
-            print(all_courses_java)
+
         return all_courses_java
 
     def get_python_courses(self):
         self.verify_uncheck_check_language_python()
+        self.validate_table_present()
         all_rows = self.rows.all()
-        all_courses_python = self.page.locator("td").nth(1).all_inner_texts()
+        all_courses_python = []
+        for row in all_rows:
+             value= row.locator("td").nth(1).inner_text().strip()
+             all_courses_python.append(value)
         return all_courses_python
 
 
@@ -116,20 +124,26 @@ class PracticeTestTablePage:
 
     def verify_min_enrollments_dropdwon_present(self):
         expect(self.Min_enrollments).to_be_visible()
+        self.Min_enrollments.click()
 
     def get_enrollments(self):
-        self.dropdown_button.click()
         expect( self.Min_enrollments).to_be_visible()
-        enrollments = self.Min_enrollments.locator("li").all_inner_texts()
+        self.validate_table_present()
+        all_rows = self.rows.all()
+        enrollments = []
+        for row in all_rows:
+            if row.is_visible():
+                value = row.locator("td").nth(4).inner_text().strip()
+                enrollments.append(value)
         return enrollments
 
+    def verify_10000_from_min_enrollment(self):
+        self.dropdown_10000.click()
 
-    def verify_dropdown_button_dropdwon_selectables(self):
-        options = self.get_enrollments()
-        for option in options:
-            self.dropdown_button.click()
-            self.Min_enrollments.get_by_text(option, exact=True).click()
-            expect(self.dropdown_button).to_have_text(option)
+        print(
+            "Selected:",
+            self.page.locator(".dropdown-button").inner_text()
+        )
 
     def validate_table_present(self):
         expect(self.table).to_be_visible()
@@ -145,5 +159,28 @@ class PracticeTestTablePage:
         except:
             raise f"course not found"
 
+    def verify_no_matching_records_message(self):
+        expect(self.no_data).to_have_text("No matching courses.")
 
+    def verify_reset_button_present(self):
+        expect(self.reset_button).to_be_visible()
+
+    def verify_reset_button_clickable(self):
+        self.reset_button.click()
+
+    def verify_default_min_enrollments_is_any(self):
+        expect(self.Min_enrollments).to_be_visible()
+        text = self.dropdown_button.locator("span").inner_text()
+        return text
+
+
+    def verify_bydefault_row_count(self):
+        self.validate_table_present()
+        for row in self.rows.all():
+            return len(
+            [row for row in self.rows.all() if row.is_visible()]
+        )
+
+    def verify_sort_by_enrollments(self):
+        self.sort_by.select_option(label="Enrollments")
 
