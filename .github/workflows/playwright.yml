@@ -31,8 +31,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Install Playwright Browsers
+        run: |
+          playwright install --with-deps
+
       - name: Run Tests
         run: |
+          mkdir -p reports
           pytest -v --html=reports/report.html --self-contained-html
 
       - name: Upload Reports
