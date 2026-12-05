@@ -16,9 +16,9 @@ def test_valid_login(username, password,login_page):
     login_page.verify_enter_username(username)
     login_page.verify_enter_password(password)
     login_page.verify_submit_button()
-    expectedurl = "https://practicetestautomation.com/logged-in-successfully/"
-    actualurl = login_page.get_current_url()
-    assert actualurl == expectedurl
+    expected_url = "https://practicetestautomation.com/logged-in-successfully/"
+    actual_url = login_page.get_current_url()
+    assert actual_url == expected_url
     login_page.verify_log_out()
 
 @pytest.mark.parametrize("test_data",invalid_data)
