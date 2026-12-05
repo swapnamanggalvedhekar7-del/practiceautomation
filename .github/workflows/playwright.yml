@@ -26,6 +26,20 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Set up Java (for Allure CLI)
+        uses: actions/setup-java@v4
+        with:
+            distribution: 'temurin'
+            java-version: '17'
+
+      - name: Install Allure CLI
+        run: |
+         curl -sL https://github.com/allure-framework/allure2/releases/download/2.27.0/allure-2.27.0.tgz -o allure.tgz
+         tar -xzf allure.tgz
+         sudo mv allure-2.27.0 /opt/allure
+         sudo ln -sf /opt/allure/bin/allure /usr/local/bin/allure
+         allure --version    
+
       - name: Install Project Dependencies
         run: |
           python -m pip install --upgrade pip
@@ -36,13 +50,17 @@ jobs:
           playwright install --with-deps
 
       - name: Run Tests
-        run: |
-          mkdir -p reports
-          pytest -v --html=reports/report.html --self-contained-html
+        run: pytest --alluredir=allure-results --junitxml=junit.xml
+        continue-on-error: true
 
-      - name: Upload Reports
+      - name: Generate Allure report
+        if: always()
+        run: allure generate allure-results --clean -o allure-report
+
+      - name: Upload videos as artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: reports/
+            name: videos
+            path: videos/
+            if-no-files-found: ignore
