@@ -1,0 +1,33 @@
+# Environment files
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Pytest
+.pytest_cache/
+
+# Virtual Environment
+.venv/
+venv/
+
+# Reports
+reports/
+
+# Screenshots
+screenshots/
+
+# Videos
+videos/
+
+# Playwright
+playwright-report/
+
+# IDE
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
