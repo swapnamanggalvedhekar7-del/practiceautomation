@@ -2,7 +2,7 @@ from playwright.sync_api import expect
 
 from utils.config import Config
 
-
+config = Config()
 class Loginpage:
     def __init__(self,browser_page):
         self.page = browser_page
@@ -14,7 +14,7 @@ class Loginpage:
         self.logout_button =browser_page.get_by_role("link", name="Log out")
 
     def launch_loginurl(self):
-        self.page.goto(Config().baseurllogin)
+        self.page.goto(config.baseurllogin)
 
     def get_current_url(self):
         return self.page.url

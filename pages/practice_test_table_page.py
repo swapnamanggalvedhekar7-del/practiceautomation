@@ -23,7 +23,7 @@ class PracticeTestTablePage:
         self.sort_by =  browser_page.locator("#sortBy")
 
     def launch_url(self):
-        self.page.goto(config.baseurl)
+        self.page.goto(config.base_url)
 
     def verify_uncheck_check_language_java(self):
         if not self.language_java.is_checked():

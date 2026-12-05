@@ -1,17 +1,17 @@
 import os
 from pathlib import Path
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
 
 class Config(BaseSettings):
-    baseurl: str = os.getenv(
-    "base_url",
-    "https://practicetestautomation.com/practice-test-table/"
-)
-    baseurllogin:str = os.getenv(
-        "base_url",
-        "https://practicetestautomation.com/practice-test-login/"
+    base_url: str = "https://practicetestautomation.com/practice-test-table/"
+    baseurllogin:str = "https://practicetestautomation.com/practice-test-login/"
+    #browser: str
+    PTA_USERNAME: str
+    PTA_PASSWORD: str
+    model_config = SettingsConfigDict(
+        env_file=BASE_DIR / ".env",
+        extra="ignore"
     )
-    browser: str | None = os.getenv("browser")
-    model_config = {
-        "env_file": Path(__file__).with_name(".env")
-    }

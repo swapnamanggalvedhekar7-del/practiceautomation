@@ -1,19 +1,20 @@
 import pytest
 
 from utils import jsonreader
+from utils.config import Config
 
-valid_data = jsonreader.readjson("crdentials.json")
+#valid_data = jsonreader.readjson("crdentials.json")
 invalid_data = jsonreader.readjson("invalid_credentials.json")
-
-@pytest.mark.parametrize("test_data",valid_data)
-def test_valid_login(test_data,login_page):
+config = Config()
+@pytest.mark.parametrize("username, password",[(config.PTA_USERNAME,config.PTA_PASSWORD)])
+def test_valid_login(username, password,login_page):
     login_page.launch_loginurl()
     login_page.verify_username_present()
     login_page.verify_username_editable()
     login_page.verify_password_present()
     login_page.verify_password_editable()
-    login_page.verify_enter_username(test_data['Username'])
-    login_page.verify_enter_password(test_data['Password'])
+    login_page.verify_enter_username(username)
+    login_page.verify_enter_password(password)
     login_page.verify_submit_button()
     expectedurl = "https://practicetestautomation.com/logged-in-successfully/"
     actualurl = login_page.get_current_url()
